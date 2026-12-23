@@ -93,6 +93,37 @@ function createTodoStore(store, options = {}) {
       save(state, state.items.map((item) => item.id === id
         ? { ...item, completed, updatedAt: now() } : item));
     },
+    /**
+     * Move relative to the current visible list. Swap only the matching slots:
+     * hidden tasks keep their positions when ordering an Open/Done view.
+     * @param {string} id
+     * @param {-1 | 1} direction
+     * @param {"all" | "open" | "done"} [filter]
+     * @returns {boolean}
+     */
+    move(id, direction, filter = "all") {
+      if (direction !== -1 && direction !== 1) throw new Error("Invalid move direction.");
+      if (filter !== "all" && filter !== "open" && filter !== "done") {
+        throw new Error("Invalid task filter.");
+      }
+      const state = get();
+      /** @type {number[]} */
+      const indices = [];
+      state.items.forEach((item, index) => {
+        if (filter === "all" || (filter === "done" ? item.completed : !item.completed)) {
+          indices.push(index);
+        }
+      });
+      const position = indices.findIndex((index) => state.items[index].id === id);
+      const destination = position + direction;
+      if (position < 0 || destination < 0 || destination >= indices.length) return false;
+      const from = indices[position];
+      const to = indices[destination];
+      const items = state.items.slice();
+      [items[from], items[to]] = [items[to], items[from]];
+      save(state, items);
+      return true;
+    },
     /** @param {string} id @returns {RemovedTodo | null} */
     remove(id) {
       const state = get();

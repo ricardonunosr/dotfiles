@@ -56,8 +56,8 @@ module.exports = plugin.defineWindow((ctx) => {
     else Dialog.Open("list");
   }
 
-  /** @param {View} view @param {import("./model").Todo} item */
-  function renderTask(view, item) {
+  /** @param {View} view @param {import("./model").Todo} item @param {number} index @param {number} count */
+  function renderTask(view, item, index, count) {
     return ui.row({ key: item.id, w: "full", align: "start", gap: 8, px: 4, py: 8 }, [
       ui.checkbox({
         key: `complete-${item.id}`,
@@ -73,6 +73,16 @@ module.exports = plugin.defineWindow((ctx) => {
           wrap: true, color: item.completed ? "text-weak" : "text-base", size: 13,
         }),
       ]),
+      ui.iconButton({
+        key: `move-up-${item.id}`, icon: "personal-todo:move-up", size: "small",
+        label: `Move up: ${item.title}`, help: "Move up in this view", disabled: index === 0,
+        onPress: view.Handler(() => perform(() => { todos.move(item.id, -1, filter); })),
+      }),
+      ui.iconButton({
+        key: `move-down-${item.id}`, icon: "personal-todo:move-down", size: "small",
+        label: `Move down: ${item.title}`, help: "Move down in this view", disabled: index === count - 1,
+        onPress: view.Handler(() => perform(() => { todos.move(item.id, 1, filter); })),
+      }),
       ui.iconButton({
         key: `edit-${item.id}`, icon: "edit", size: "small", label: `Edit: ${item.title}`,
         help: "Edit task",
@@ -157,7 +167,7 @@ module.exports = plugin.defineWindow((ctx) => {
           key: "todo-items", count: visible.length, estimatedRowHeight: 48,
           version, grow: 1, minH: 0, w: "full",
           rowKey: (index) => visible[index].id,
-          renderRow: (index) => renderTask(view, visible[index]),
+          renderRow: (index) => renderTask(view, visible[index], index, visible.length),
         }) : ui.col({ grow: 1, minH: 120, gap: 8, center: true }, [
           ui.icon("circle-check", { size: 28, color: "icon-weak" }),
           ui.text(error ? "Task data unavailable" : items.length === 0 ? "Your list is empty" : "No matching tasks", {

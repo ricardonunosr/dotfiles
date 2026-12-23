@@ -1,0 +1,12 @@
+[
+  { "t": 0.1, "type": "tap", "key": "personal-todo-open" },
+  { "t": 0.3, "type": "tap", "key": "todo-new-input" },
+  { "t": 0.4, "type": "type", "text": "First task", "every": 0.01 },
+  { "t": 0.7, "type": "tap", "key": "todo-submit" },
+  { "t": 0.9, "type": "tap", "key": "todo-new-input" },
+  { "t": 1.0, "type": "type", "text": "Second task", "every": 0.01 },
+  { "t": 1.3, "type": "tap", "key": "todo-submit" },
+  { "t": 1.5, "type": "tap", "key": "todo-new-input" },
+  { "t": 1.6, "type": "type", "text": "Third task", "every": 0.01 },
+  { "t": 1.9, "type": "tap", "key": "todo-submit" }
+]

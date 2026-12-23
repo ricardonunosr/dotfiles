@@ -5,7 +5,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $source = $PSScriptRoot
-$files = @('plugin.toml', 'init.js', 'model.js')
+$files = @('plugin.toml', 'init.js', 'model.js', 'icons/move-up.svg', 'icons/move-down.svg')
 
 if (-not $Destination) {
     $appData = [Environment]::GetFolderPath('ApplicationData')
@@ -46,8 +46,11 @@ foreach ($file in $files) {
             $backup = Join-Path $localData "opencode-personal-todo\backups\$stamp"
             New-Item -ItemType Directory -Path $backup | Out-Null
         }
-        Copy-Item -LiteralPath $to -Destination (Join-Path $backup $file)
+        $backupFile = Join-Path $backup $file
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $backupFile) | Out-Null
+        Copy-Item -LiteralPath $to -Destination $backupFile
     }
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $to) | Out-Null
     Copy-Item -LiteralPath $from -Destination $to -Force
     Write-Output "Installed: $file"
 }

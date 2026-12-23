@@ -134,3 +134,67 @@ test("new plugin instances recover persisted tasks", () => {
   const reloaded = createTodoStore(f.store);
   assert.equal(reloaded.get().items[0].title, "Survives plugin reload");
 });
+
+test("move up and down changes order without changing task fields", () => {
+  const f = fixture();
+  const first = f.todos.add("One");
+  const second = f.todos.add("Two");
+  const third = f.todos.add("Three");
+  assert.equal(f.todos.move(second.id, -1), true);
+  assert.deepEqual(f.todos.get().items, [second, first, third]);
+  assert.equal(f.todos.move(second.id, 1), true);
+  assert.deepEqual(f.todos.get().items, [first, second, third]);
+});
+
+test("move edges, missing tasks and tasks hidden by the filter are no-ops", () => {
+  const f = fixture();
+  const first = f.todos.add("One");
+  const second = f.todos.add("Two");
+  const writes = f.writes();
+  assert.equal(f.todos.move(first.id, -1), false);
+  assert.equal(f.todos.move(second.id, 1), false);
+  assert.equal(f.todos.move("missing", 1), false);
+  assert.equal(f.todos.move(first.id, 1, "done"), false);
+  assert.equal(f.writes(), writes);
+});
+
+test("filtered reordering preserves hidden slots and task completion", () => {
+  const f = fixture();
+  const one = f.todos.add("Open one");
+  const two = f.todos.add("Done one");
+  const three = f.todos.add("Open two");
+  const four = f.todos.add("Done two");
+  f.todos.setCompleted(two.id, true);
+  f.todos.setCompleted(four.id, true);
+  const original = f.todos.get().items;
+  f.todos.move(three.id, -1, "open");
+  assert.deepEqual(f.todos.get().items, [original[2], original[1], original[0], original[3]]);
+  f.todos.move(two.id, 1, "done");
+  assert.deepEqual(f.todos.get().items, [original[2], original[3], original[0], original[1]]);
+  assert.equal(f.todos.get().items.find((item) => item.id === one.id).completed, false);
+});
+
+test("reordering reads another window's latest changes and survives reload", () => {
+  const f = fixture();
+  const one = f.todos.add("One");
+  const two = f.todos.add("Two");
+  const other = createTodoStore(f.store, f.options);
+  other.rename(two.id, "Renamed in other window", two.title);
+  other.setCompleted(two.id, true);
+  f.todos.move(two.id, -1);
+  const reloaded = createTodoStore(f.store);
+  assert.equal(reloaded.get().items[0].id, two.id);
+  assert.equal(reloaded.get().items[0].title, "Renamed in other window");
+  assert.equal(reloaded.get().items[0].completed, true);
+  assert.equal(reloaded.get().items[1].id, one.id);
+});
+
+test("invalid reorder arguments cannot change the list", () => {
+  const f = fixture();
+  const one = f.todos.add("One");
+  f.todos.add("Two");
+  const before = f.todos.get();
+  assert.throws(() => f.todos.move(one.id, 0), /direction/);
+  assert.throws(() => f.todos.move(one.id, 1, "other"), /filter/);
+  assert.deepEqual(f.todos.get(), before);
+});

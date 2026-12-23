@@ -10,6 +10,8 @@ servers, and desktop windows. It does not depend on a work account or any MCP.
 - Edit with the pencil, then **Save**/Enter or **Cancel**.
 - Complete or reopen tasks with the checkbox.
 - Filter by **All**, **Open**, or **Done**.
+- Reorder with the **Up/Down** arrows beside each task; order is saved automatically.
+  In Open/Done views, arrows move between visible tasks without moving hidden slots.
 - Delete a task and **Undo** the last deletion.
 - Keep a new-task draft while editing an existing task.
 - Native sidebar alignment, compact typography, and theme-aware hover colors.
@@ -42,8 +44,10 @@ $source = (Resolve-Path .\essentials\.config\opencode\plugins\personal-todo).Pat
 $destination = Join-Path $env:APPDATA 'rune-opencode\plugins\personal-todo'
 if (Test-Path -LiteralPath $destination) { throw 'Already installed; use the installer for a backed-up update.' }
 New-Item -ItemType Directory -Force -Path $destination | Out-Null
-'plugin.toml', 'init.js', 'model.js' | ForEach-Object {
-    Copy-Item -LiteralPath (Join-Path $source $_) -Destination $destination
+'plugin.toml', 'init.js', 'model.js', 'icons/move-up.svg', 'icons/move-down.svg' | ForEach-Object {
+    $target = Join-Path $destination $_
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $target) | Out-Null
+    Copy-Item -LiteralPath (Join-Path $source $_) -Destination $target
 }
 ```
 
@@ -62,7 +66,7 @@ From the repository root:
 bash essentials/.config/opencode/plugins/personal-todo/install.sh
 ```
 
-The installer copies only the three runtime files into:
+The installer copies the three JavaScript/manifest runtime files and two SVG icons into:
 
 - macOS: `~/Library/Application Support/rune-opencode/plugins/personal-todo`
 - Linux: `${XDG_DATA_HOME:-$HOME/.local/share}/rune-opencode/plugins/personal-todo`
@@ -92,7 +96,30 @@ ask for approval again. The terminal UI and browser-only build do not load this
 desktop plugin.
 
 The repository's general `dev` bootstrap does not install this plugin; use the
-installer above. The installed copy works even if the repository is moved later.
+installer above. A copied installation works even if the repository is moved later.
+
+### Linked development on macOS / Linux / WSL
+
+Use `--link` to make an installation or working folder point directly at this
+directory in your dotfiles checkout:
+
+```bash
+# Link the Unix Desktop installation to the repository.
+bash essentials/.config/opencode/plugins/personal-todo/install.sh --link
+
+# Or replace a separate WSL working copy with a link to this repository.
+bash essentials/.config/opencode/plugins/personal-todo/install.sh --link "$HOME/dev/opencode-personal-todo"
+```
+
+The previous directory is moved to a backup before the symlink is created.
+Edits through either path immediately change the same repository files. Keep the
+checkout in place, and use the plugin's **Reload** action to load new code. This
+links source files, not task data, and does not automatically commit or push edits.
+
+A Linux/WSL symlink is not a Windows-native symlink. Windows symbolic links to a
+WSL checkout require the appropriate Windows privileges; the installer does not
+elevate permissions or change system policy. When they are unavailable, keep the
+Windows Desktop installation as a copy and rerun the installer after source edits.
 
 ## Privacy and persistence
 
@@ -115,7 +142,8 @@ cd essentials/.config/opencode/plugins/personal-todo
 npm test
 ```
 
-Runtime files are `plugin.toml`, `init.js`, and `model.js`. The plugin is CommonJS
+Runtime files are `plugin.toml`, `init.js`, `model.js`, and the SVG files in `icons/`.
+The plugin is CommonJS
 JavaScript targeting GUI contract `1.15`, compatible with the 1.x API. Native
 modules `@opencode/plugin` and `@opencode/ui` are provided by Desktop; do not
 install similarly named npm packages for the runtime.
@@ -127,10 +155,11 @@ Use an isolated `RUNE_DIRS_ROOT` for native tests; fixture runs use in-memory
 storage. Disk-persistence tests require `--live --realtime --harness-writes
 --no-local-server`, without `--fixture`.
 
-The original plugin passed 21 automated tests, strict API type checking, native
-Windows UI interactions, restart persistence, and dark/light sidebar alignment.
-The dotfiles copy adds three passing Bash installer tests (24 tests in total),
-and the PowerShell installer passes a parser/syntax check. Windows script-file
+The plugin has 33 passing automated tests, including reordering, filtered views,
+cross-window state, copied installation, and bidirectional symlink installation.
+Native Windows UI interactions, restart persistence, dark/light sidebar alignment,
+and strict API type checking have also been checked. The PowerShell installer
+passes a parser/syntax check. Windows script-file
 execution is subject to the machine's execution policy; the first-install
 commands above do not require changing it. macOS installation paths are provided
 but have not been exercised on a Mac.

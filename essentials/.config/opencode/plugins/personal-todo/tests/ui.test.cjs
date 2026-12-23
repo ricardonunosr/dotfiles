@@ -218,3 +218,37 @@ test("task text is passed to native rich text as a literal string", () => {
   const row = find(app, (n) => n.type === "rich");
   assert.equal(row.content[0].text, text);
 });
+
+test("reorder controls disable boundaries and move tasks through UI handlers", () => {
+  const app = load();
+  add(app, "One");
+  add(app, "Two");
+  const [one, two] = app.store.Get().items;
+  assert.equal(find(app, (n) => n.props.key === `move-up-${one.id}`).props.icon, "personal-todo:move-up");
+  assert.equal(find(app, (n) => n.props.key === `move-down-${two.id}`).props.icon, "personal-todo:move-down");
+  assert.equal(find(app, (n) => n.props.key === `move-up-${one.id}`).props.disabled, true);
+  assert.equal(find(app, (n) => n.props.key === `move-down-${two.id}`).props.disabled, true);
+  find(app, (n) => n.props.key === `move-up-${two.id}`).props.onPress({});
+  assert.deepEqual(app.store.Get().items.map((item) => item.title), ["Two", "One"]);
+  assert.equal(find(app, (n) => n.props.key === `move-up-${two.id}`).props.disabled, true);
+  find(app, (n) => n.props.key === `move-down-${two.id}`).props.onPress({});
+  assert.deepEqual(app.store.Get().items.map((item) => item.title), ["One", "Two"]);
+  assert.equal(app.errors.length, 0);
+});
+
+test("reorder controls respect the visible filter and synchronize across windows", () => {
+  const store = sharedStore();
+  const app = load(store);
+  const other = load(store);
+  add(app, "Open one");
+  add(app, "Done");
+  add(app, "Open two");
+  const [one, done, two] = store.Get().items;
+  find(app, (n) => n.props.key === `complete-${done.id}`).props.onChange({ checked: true });
+  find(app, (n) => n.type === "segmented").props.onChange({ value: "open" });
+  assert.equal(find(app, (n) => n.props.key === `move-up-${one.id}`).props.disabled, true);
+  find(app, (n) => n.props.key === `move-up-${two.id}`).props.onPress({});
+  assert.deepEqual(store.Get().items.map((item) => item.title), ["Open two", "Done", "Open one"]);
+  assert.deepEqual(flatten(other.render()).filter((n) => n.type === "rich").map((n) => n.content[0].text),
+    ["Open two", "Done", "Open one"]);
+});

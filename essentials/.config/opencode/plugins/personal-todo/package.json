@@ -1,6 +1,6 @@
 {
   "name": "opencode-personal-todo",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
   "description": "A local OpenCode Desktop personal checklist plugin",
   "scripts": {

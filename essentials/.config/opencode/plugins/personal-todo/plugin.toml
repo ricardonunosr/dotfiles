@@ -1,6 +1,6 @@
 id = "personal-todo"
 name = "Personal To-do"
-version = "1.0.1"
+version = "1.1.0"
 contract = "1.15"
 entry = "init.js"
 description = "A private, persistent personal checklist shared across projects, sessions, and windows."
