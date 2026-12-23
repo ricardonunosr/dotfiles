@@ -1,0 +1,4 @@
+[
+  { "t": 0.1, "focus_key": "personal-todo-open" },
+  { "t": 0.3, "type": "key", "name": "Enter" }
+]

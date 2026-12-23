@@ -1,0 +1,6 @@
+[
+  { "t": 0.1, "type": "tap", "key": "personal-todo-open" },
+  { "t": 0.4, "type": "tap", "key": "todo-new-input" },
+  { "t": 0.5, "type": "type", "text": "Check my personal tasks", "every": 0.01 },
+  { "t": 1.0, "type": "tap", "key": "todo-submit" }
+]

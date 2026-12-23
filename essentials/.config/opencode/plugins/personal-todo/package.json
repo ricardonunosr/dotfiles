@@ -1,0 +1,9 @@
+{
+  "name": "opencode-personal-todo",
+  "version": "1.0.1",
+  "private": true,
+  "description": "A local OpenCode Desktop personal checklist plugin",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs"
+  }
+}
